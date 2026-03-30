@@ -1,122 +1,8 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import {
-  books,
-  defaultBookId,
-  getAssistantReply,
-  getChapterReactions,
-  getHeatLevel,
-  getScreamLine,
-  moodReplies
-} from "@/lib/plottea-data";
+import Link from "next/link";
+import { books } from "@/lib/plottea-data";
 
 export default function HomePage() {
-  const [selectedBookId, setSelectedBookId] = useState(defaultBookId);
-  const [chapter, setChapter] = useState(5);
-  const [input, setInput] = useState("");
-  const [moodMessage, setMoodMessage] = useState(
-    "Pick the vibe and PlotTea will match your energy."
-  );
-  const chatEndRef = useRef(null);
-
-  const selectedBook = books[selectedBookId];
-  const reactions = getChapterReactions(selectedBookId, chapter);
-  const [messages, setMessages] = useState(() =>
-    createIntroMessages({
-      bookTitle: selectedBook.title,
-      chapter,
-      vibeLine: selectedBook.vibeLine
-    })
-  );
-
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  async function sendMessage(promptText) {
-    const trimmed = promptText.trim();
-    if (!trimmed) {
-      return;
-    }
-
-    const userMessage = {
-      id: crypto.randomUUID(),
-      role: "user",
-      text: trimmed
-    };
-
-    setMessages((current) => [...current, userMessage]);
-    setInput("");
-
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          bookId: selectedBookId,
-          chapter,
-          message: trimmed
-        })
-      });
-
-      const data = await response.json();
-
-      setMessages((current) => [
-        ...current,
-        {
-          id: crypto.randomUUID(),
-          role: "ai",
-          text:
-            data.reply ??
-            getAssistantReply({
-              bookId: selectedBookId,
-              chapter,
-              message: trimmed
-            })
-        }
-      ]);
-    } catch {
-      setMessages((current) => [
-        ...current,
-        {
-          id: crypto.randomUUID(),
-          role: "ai",
-          text: "Tiny app hiccup, but the spoiler shield is still on. Try that again and I will keep the chaos contained."
-        }
-      ]);
-    }
-  }
-
-  function handleChapterChange(nextChapter) {
-    setChapter(nextChapter);
-    setMessages(
-      createIntroMessages({
-        bookTitle: selectedBook.title,
-        chapter: nextChapter,
-        vibeLine: selectedBook.vibeLine
-      })
-    );
-  }
-
-  function handleMoodSelect(mood) {
-    setMoodMessage(moodReplies[mood]);
-  }
-
-  function handleBookChange(bookId) {
-    const nextBook = books[bookId];
-    setSelectedBookId(bookId);
-    setChapter(5);
-    setMessages(
-      createIntroMessages({
-        bookTitle: nextBook.title,
-        chapter: 5,
-        vibeLine: nextBook.vibeLine
-      })
-    );
-  }
+  const featuredBooks = Object.values(books).slice(0, 2);
 
   return (
     <main className="app-shell">
@@ -133,213 +19,72 @@ export default function HomePage() {
           </p>
 
           <div className="hero-pills">
-            <span>No spoilers past your chapter</span>
-            <span>BookTok-style reactions</span>
-            <span>Live reader chaos</span>
+            <span>Multi-page reading flow</span>
+            <span>Add your own books</span>
+            <span>Character tea by chapter</span>
           </div>
 
-          <div className="book-picker">
-            {Object.values(books).map((book) => (
-              <button
-                key={book.id}
-                className={book.id === selectedBookId ? "book-chip active" : "book-chip"}
-                onClick={() => handleBookChange(book.id)}
-                type="button"
-              >
-                {book.title}
-              </button>
-            ))}
+          <div className="hero-actions">
+            <Link className="primary-link" href="/books">
+              Open library
+            </Link>
+            <Link className="secondary-link" href="/books/add">
+              Add a book
+            </Link>
           </div>
         </div>
 
-        <div className="book-card">
-          <p className="book-label">Currently spiraling over</p>
-          <h2>{selectedBook.title}</h2>
-          <p className="book-meta">{selectedBook.meta}</p>
-
-          <div className="progress-wrap">
-            <label htmlFor="chapter-slider">Where are you in the book?</label>
-            <div className="slider-row">
-              <input
-                id="chapter-slider"
-                type="range"
-                min="1"
-                max={selectedBook.chapters}
-                value={chapter}
-                onChange={(event) => handleChapterChange(Number(event.target.value))}
-              />
-              <span>Chapter {chapter}</span>
+        <div className="book-card stacked-card">
+          <p className="book-label">What PlotTea can do now</p>
+          <div className="feature-list">
+            <div>
+              <strong>Browse books</strong>
+              <p>Start from a library instead of a single hard-coded screen.</p>
+            </div>
+            <div>
+              <strong>Pick any chapter</strong>
+              <p>Switch chapters from a detail page and keep things spoiler-safe.</p>
+            </div>
+            <div>
+              <strong>Add reviews</strong>
+              <p>Log your thoughts chapter by chapter like a dramatic reading diary.</p>
+            </div>
+            <div>
+              <strong>See all characters</strong>
+              <p>Keep a full cast list with detailed descriptions and vibes.</p>
             </div>
           </div>
-
-          <button
-            className="scream-button"
-            onClick={() =>
-              setMessages((current) => [
-                ...current,
-                {
-                  id: crypto.randomUUID(),
-                  role: "ai",
-                  text: `${getScreamLine(selectedBookId, chapter)} And yes, this is still spoiler-safe.`
-                }
-              ])
-            }
-            type="button"
-          >
-            Enter Scream Mode
-          </button>
         </div>
       </section>
 
-      <section className="dashboard-grid">
-        <article className="panel chat-panel">
-          <div className="panel-header">
-            <div>
-              <p className="panel-kicker">PlotTea chat</p>
-              <h3>Talk to your reading bestie</h3>
-            </div>
-            <span className="status-badge">Spoiler shield active</span>
+      <section className="panel landing-panel">
+        <div className="panel-header">
+          <div>
+            <p className="panel-kicker">Featured books</p>
+            <h2>Start a new spiral</h2>
           </div>
+          <Link className="secondary-link" href="/books">
+            See full library
+          </Link>
+        </div>
 
-          <div className="chat-log">
-            {messages.map((message) => (
-              <article key={message.id} className={`bubble ${message.role}`}>
-                <p>{message.text}</p>
-              </article>
-            ))}
-            <div ref={chatEndRef} />
-          </div>
-
-          <div className="quick-prompts">
-            {selectedBook.prompts.map((prompt) => (
-              <button
-                key={prompt.label}
-                className="prompt-chip"
-                onClick={() => sendMessage(prompt.text)}
-                type="button"
-              >
-                {prompt.label}
-              </button>
-            ))}
-          </div>
-
-          <form
-            className="chat-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              sendMessage(input);
-            }}
-          >
-            <input
-              name="chat"
-              type="text"
-              placeholder="Type your latest reading spiral..."
-              autoComplete="off"
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-            />
-            <button type="submit">Send</button>
-          </form>
-        </article>
-
-        <article className="panel reaction-panel">
-          <div className="panel-header">
-            <div>
-              <p className="panel-kicker">Chapter reactions</p>
-              <h3>What readers said at this exact point</h3>
-            </div>
-            <span className="chapter-badge">Unlocked to chapter {chapter}</span>
-          </div>
-
-          <div className="heatmap-card">
-            <p className="heatmap-label">Reaction heat</p>
-            <div className="heatmap" aria-label="Reaction heatmap">
-              {Array.from({ length: selectedBook.chapters }, (_, index) => {
-                const chapterNumber = index + 1;
-                const heatLevel = getHeatLevel(selectedBookId, chapterNumber, chapter);
-
-                return (
-                  <div
-                    key={chapterNumber}
-                    className={`heat-dot ${heatLevel}`}
-                    title={
-                      chapterNumber <= chapter
-                        ? `Chapter ${chapterNumber} reaction zone`
-                        : `Chapter ${chapterNumber} locked until you get there`
-                    }
-                  />
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="reaction-list">
-            {reactions.map((reaction, index) => (
-              <article key={reaction} className="reaction-card">
-                <strong>{index === 0 ? "Top reader scream" : "Reader reaction"}</strong>
-                <p>{reaction}</p>
-              </article>
-            ))}
-          </div>
-        </article>
-
-        <article className="panel vibe-panel">
-          <div className="panel-header">
-            <div>
-              <p className="panel-kicker">Reader mood</p>
-              <h3>How chaotic was that chapter?</h3>
-            </div>
-          </div>
-
-          <div className="mood-grid">
-            {Object.keys(moodReplies).map((mood) => (
-              <button
-                key={mood}
-                className="mood-button"
-                onClick={() => handleMoodSelect(mood)}
-                type="button"
-              >
-                {mood}
-              </button>
-            ))}
-          </div>
-
-          <div className="mood-output">{moodMessage}</div>
-        </article>
-
-        <article className="panel tea-panel">
-          <div className="panel-header">
-            <div>
-              <p className="panel-kicker">Character tea</p>
-              <h3>Zero-spoiler dossier</h3>
-            </div>
-          </div>
-
-          <div className="tea-cards">
-            {selectedBook.characters.map((character) => (
-              <div key={character.name} className="tea-card">
-                <span className="tea-name">{character.name}</span>
-                <p>{character.description}</p>
+        <div className="library-grid">
+          {featuredBooks.map((book) => (
+            <article key={book.id} className="library-card">
+              <p className="card-eyebrow">Featured read</p>
+              <h3>{book.title}</h3>
+              <p className="book-meta">{book.meta}</p>
+              <p className="card-copy">{book.description}</p>
+              <div className="card-footer">
+                <span>{book.chapters} chapters</span>
+                <Link className="inline-link" href={`/books/${book.id}`}>
+                  Open book page
+                </Link>
               </div>
-            ))}
-          </div>
-        </article>
+            </article>
+          ))}
+        </div>
       </section>
     </main>
   );
-}
-
-function createIntroMessages({ bookTitle, chapter, vibeLine }) {
-  return [
-    {
-      id: crypto.randomUUID(),
-      role: "ai",
-      text: `Chapter ${chapter}? Oh we are in the tasty trust-issues zone. I can talk vibes, motives, and suspicious behavior, but I will not spoil one crumb past where you are.`
-    },
-    {
-      id: crypto.randomUUID(),
-      role: "ai",
-      text: `${bookTitle} is currently serving ${vibeLine}. We can spiral safely from here.`
-    }
-  ];
 }

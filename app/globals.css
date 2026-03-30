@@ -134,10 +134,18 @@ h3 {
 
 .hero-pills,
 .book-picker,
-.quick-prompts {
+.quick-prompts,
+.hero-actions,
+.tag-row,
+.card-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
 .hero-pills span,
@@ -200,17 +208,51 @@ input[type="range"] {
 .scream-button,
 .chat-form button,
 .prompt-chip,
-.mood-button {
+.mood-button,
+.primary-button,
+.primary-link,
+.secondary-link,
+.inline-link {
   border: none;
-  cursor: pointer;
   transition: transform 180ms ease, background 180ms ease, opacity 180ms ease;
 }
 
+.primary-button,
+.primary-link,
+.secondary-link,
+.inline-link,
+.book-chip {
+  cursor: pointer;
+}
+
 .scream-button,
-.chat-form button {
+.chat-form button,
+.primary-button,
+.primary-link {
   background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
   color: #fff7f0;
   font-weight: 800;
+}
+
+.primary-link,
+.secondary-link,
+.inline-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.82rem 1.1rem;
+  font-weight: 700;
+}
+
+.secondary-link,
+.inline-link {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.inline-link {
+  padding: 0.7rem 0.95rem;
 }
 
 .scream-button {
@@ -360,7 +402,9 @@ input[type="range"] {
 }
 
 .reaction-list,
-.tea-cards {
+.tea-cards,
+.feature-list,
+.review-feed {
   display: grid;
   gap: 0.8rem;
   margin-top: 1rem;
@@ -377,6 +421,15 @@ input[type="range"] {
   display: block;
   margin-bottom: 0.35rem;
   color: var(--rose);
+}
+
+.card-note,
+.card-eyebrow {
+  margin: 0 0 0.4rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
 }
 
 .mood-grid {
@@ -396,8 +449,115 @@ input[type="range"] {
 .chat-form button:hover,
 .prompt-chip:hover,
 .mood-button:hover,
-.book-chip:hover {
+.book-chip:hover,
+.primary-button:hover,
+.primary-link:hover,
+.secondary-link:hover,
+.inline-link:hover {
   transform: translateY(-1px);
+}
+
+.page-title {
+  font-size: clamp(2.8rem, 6vw, 4.4rem);
+}
+
+.landing-panel,
+.page-banner,
+.form-panel {
+  margin-top: 1.25rem;
+}
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.spacious-grid {
+  margin-top: 1.25rem;
+}
+
+.library-card,
+.review-summary-card {
+  padding: 1.2rem;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.card-title {
+  font-size: 2.15rem;
+}
+
+.card-copy {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: center;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.stacked-card {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.feature-list strong {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.book-form,
+.review-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.review-grid {
+  grid-template-columns: 0.95fr 1.05fr;
+}
+
+.book-form label,
+.select-label {
+  display: grid;
+  gap: 0.55rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.book-form input,
+.book-form textarea,
+.book-form select,
+.chapter-select {
+  width: 100%;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  padding: 0.95rem 1rem;
+}
+
+.book-form textarea {
+  resize: vertical;
+}
+
+.primary-button {
+  border-radius: 18px;
+  padding: 1rem 1.2rem;
+}
+
+.detailed-card {
+  min-height: 10rem;
+}
+
+.review-card {
+  margin-top: 0.8rem;
 }
 
 @keyframes rise {
@@ -413,7 +573,9 @@ input[type="range"] {
 
 @media (max-width: 960px) {
   .hero-card,
-  .dashboard-grid {
+  .dashboard-grid,
+  .library-grid,
+  .review-grid {
     grid-template-columns: 1fr;
   }
 
@@ -440,7 +602,8 @@ input[type="range"] {
 
   .mood-grid,
   .chat-form,
-  .slider-row {
+  .slider-row,
+  .card-footer {
     grid-template-columns: 1fr;
   }
 

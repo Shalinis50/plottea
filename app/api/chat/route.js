@@ -7,7 +7,8 @@ export async function POST(request) {
   const reply = getAssistantReply({
     bookId: body.bookId,
     chapter: body.chapter,
-    message: body.message
+    message: body.message,
+    book: body.book
   });
 
   return NextResponse.json({ reply });
